@@ -42,7 +42,7 @@ export default function FetchSlides({ endpoint, title, dir = "ltr" }) {
             direction: `${dir}`,
             perPage: 6,
             arrows: false,
-            pagination: true,
+            pagination: false,
             keyboard: "global",
             breakpoints: {
               1400: { perPage: 5 },
