@@ -8,7 +8,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("chest push");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -24,20 +24,21 @@ export default function Navbar() {
     { id: 5, label: "Contact", href: "/contact" },
   ];
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["searchData", searchQuery],
     queryFn: async () => {
       const res = await fetch(
-        `https://www.exercisedb.dev/api/v1/exercises?limit=20&name=${searchQuery}`
+        `https://www.exercisedb.dev/api/v1/exercises/search?q=${searchQuery}&limit=20`
       );
       return res.json();
     },
     enabled: searchOpen && searchQuery.length > 2,
   });
-  const searchData = data?.data || [];
-
-  console.log(searchData);
-  console.log(searchQuery);
+  const filtered = data?.data.filter((item) =>
+    item.targetMuscles?.some((muscle) =>
+      muscle.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+  );
 
   return (
     <nav
@@ -97,8 +98,9 @@ export default function Navbar() {
           <div className="absolute top-full right-6 mt-2 w-80 bg-[#0b0f14]/95 backdrop-blur-lg border border-white/10 rounded-md p-4">
             {/* Search input */}
             <input
-              type="text"
+              type="search"
               onChange={(e) => setSearchQuery(e.target.value)}
+              value={searchQuery}
               placeholder="Search exercises..."
               className="w-full px-3 py-2 rounded-md bg-[#1a1f27] text-white focus:outline-none focus:ring-2 focus:ring-primary"
             />
@@ -109,12 +111,12 @@ export default function Navbar() {
 
               {!isLoading &&
                 searchQuery.length > 2 &&
-                searchData.length === 0 && (
+                filtered.length === 0 && (
                   <p className="text-red-400 text-sm">No results found.</p>
                 )}
 
               {!isLoading &&
-                searchData.map((item) => (
+                filtered?.map((item) => (
                   <Link
                     to={`/exById/${encodeURIComponent(item.exerciseId)}`}
                     key={item.exerciseId}
